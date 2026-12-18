@@ -1,0 +1,499 @@
+CellProfiler Pipeline: http://www.cellprofiler.org
+Version:5
+DateRevision:428
+GitHash:
+ModuleCount:24
+HasImagePlaneDetails:False
+
+LoadData:[module_num:1|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Input data file location:Default Input Folder|predicting_cardiac_fibrosis_etiologies/1.illumination_correction/loaddata_csvs
+    Name of the file:loaddata_CARD-CelIns-CX7_260407190001.csv
+    Load images based on this data?:Yes
+    Base image location:None|
+    Process just a range of rows?:No
+    Rows to process:1,100000
+    Group images by metadata?:Yes
+    Select metadata tags for grouping:Plate
+    Rescale intensities?:Yes
+
+MeasureImageQuality:[module_num:2|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:['Measure and extract image quality metrics to then use for identifying poor quality images.', '', 'Blur metrics disabled 2026-12-15: FlagImage below only skips image sets on saturation (ImageQuality_PercentMaximal), never on blur, so computing blur metrics here was wasted compute. Blur-based filtering happens later, per single cell, in 3.preprocessing_profiles/1.sc_quality_control.ipynb. We only extract saturation using default parameters.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Calculate metrics for which images?:All loaded images
+    Image count:1
+    Scale count:1
+    Threshold count:1
+    Select the images to measure:
+    Include the image rescaling value?:No
+    Calculate blur metrics?:No
+    Spatial scale for blur measurements:20
+    Calculate saturation metrics?:Yes
+    Calculate intensity metrics?:No
+    Calculate thresholds?:No
+    Use all thresholding methods?:No
+    Select a thresholding method:Otsu
+    Typical fraction of the image covered by objects:0.1
+    Two-class or three-class thresholding?:Two classes
+    Minimize the weighted variance or the entropy?:Weighted variance
+    Assign pixels in the middle intensity class to the foreground or the background?:Foreground
+
+ExportToSpreadsheet:[module_num:3|svn_version:'Unknown'|variable_revision_number:13|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the column delimiter:Comma (",")
+    Add image metadata columns to your object data file?:No
+    Add image file and folder names to your object data file?:No
+    Select the measurements to export:No
+    Calculate the per-image mean values for object measurements?:No
+    Calculate the per-image median values for object measurements?:No
+    Calculate the per-image standard deviation values for object measurements?:No
+    Output file location:Default Output Folder|
+    Create a GenePattern GCT file?:No
+    Select source of sample row name:Metadata
+    Select the image to use as the identifier:None
+    Select the metadata to use as the identifier:None
+    Export all measurement types?:Yes
+    Press button to select measurements:
+    Representation of Nan/Inf:NaN
+    Add a prefix to file names?:No
+    Filename prefix:MyExpt_
+    Overwrite existing files without warning?:No
+    Data to export:Do not use
+    Combine these object measurements with those of the previous object?:No
+    File name:DATA.csv
+    Use the object name for the file name?:Yes
+
+FlagImage:[module_num:4|svn_version:'Unknown'|variable_revision_number:5|show_window:False|notes:['Only run percent maximal for flagging in CellProfiler as it most impacts IC and we will remove images for blur downstream.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Hidden:1
+    Hidden:5
+    Name the flag's category:Metadata
+    Name the flag:Is_SaturatedQC
+    How should measurements be linked?:Flag if any fail
+    Skip image set if flagged?:Yes
+    Flag is based on:Whole-image measurement
+    Select the object to be used for flagging:None
+    Which measurement?:ImageQuality_PercentMaximal_OrigDNA
+    Flag images based on low values?:No
+    Minimum value:-2.428470280380828
+    Flag images based on high values?:Yes
+    Maximum value:1.0
+    Rules file location:Elsewhere...|
+    Rules file name:rules.txt
+    Class number:
+    Allow fuzzy feature matching?:No
+    Flag is based on:Whole-image measurement
+    Select the object to be used for flagging:None
+    Which measurement?:ImageQuality_PercentMaximal_OrigER
+    Flag images based on low values?:No
+    Minimum value:
+    Flag images based on high values?:Yes
+    Maximum value:1.0
+    Rules file location:Elsewhere...|
+    Rules file name:rules.txt
+    Class number:
+    Allow fuzzy feature matching?:No
+    Flag is based on:Whole-image measurement
+    Select the object to be used for flagging:None
+    Which measurement?:ImageQuality_PercentMaximal_OrigActin
+    Flag images based on low values?:No
+    Minimum value:-2.839942062616649
+    Flag images based on high values?:Yes
+    Maximum value:1.0
+    Rules file location:Elsewhere...|
+    Rules file name:rules.txt
+    Class number:
+    Allow fuzzy feature matching?:No
+    Flag is based on:Whole-image measurement
+    Select the object to be used for flagging:None
+    Which measurement?:ImageQuality_PercentMaximal_OrigMito
+    Flag images based on low values?:No
+    Minimum value:-2.6501132077265317
+    Flag images based on high values?:Yes
+    Maximum value:1.0
+    Rules file location:Elsewhere...|
+    Rules file name:rules.txt
+    Class number:
+    Allow fuzzy feature matching?:No
+    Flag is based on:Whole-image measurement
+    Select the object to be used for flagging:None
+    Which measurement?:ImageQuality_PercentMaximal_OrigPM
+    Flag images based on low values?:No
+    Minimum value:0.0
+    Flag images based on high values?:Yes
+    Maximum value:1.0
+    Rules file location:Elsewhere...|
+    Rules file name:rules.txt
+    Class number:
+    Allow fuzzy feature matching?:No
+    Ignore flag skips on last cycle?:No
+
+Resize:[module_num:5|svn_version:'Unknown'|variable_revision_number:5|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:OrigDNA
+    Name the output image:DownsampledDNA
+    Resizing method:Resize by a fraction or multiple of the original size
+    X Resizing factor:0.2
+    Y Resizing factor:0.2
+    Z Resizing factor:1.0
+    Width (x) of the final image:100
+    Height (y) of the final image:100
+    # of planes (z) in the final image:10
+    Interpolation method:Bilinear
+    Method to specify the dimensions:Manual
+    Select the image with the desired dimensions:None
+    Additional image count:0
+
+CorrectIlluminationCalculate:[module_num:6|svn_version:'Unknown'|variable_revision_number:2|show_window:False|notes:['Smoothing method changed from Median Filter to Fit Polynomial on 2026-12-15: the Median Filter approach on the 0.2x-downsampled average was picking up real cell/debris signal (blobby, non-smooth illumination maps) rather than a clean illumination field. Fit Polynomial fits a single smooth low-order 2D surface, so it cannot represent local blobs by construction -- confirmed via a headless CellProfiler comparison on plate CARD-CelIns-CX7_260814100001 (see 1.illumination_correction/README.md and illum_fitpoly_comparison.png). This reproduces the smoothness of CorrectIlluminationCalculate\'s Background method at Regular method\'s speed (Background\'s per-image block-statistic step adds real per-image cost; Fit Polynomial does not, regardless of Regular/Background), so Regular + All: Across cycles + Rescale:Yes is kept unchanged -- no downstream CorrectIlluminationApply change needed.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:DownsampledDNA
+    Name the output image:IllumDNA
+    Select how the illumination function is calculated:Regular
+    Dilate objects in the final averaged image?:No
+    Dilation radius:1
+    Block size:60
+    Rescale the illumination function?:Yes
+    Calculate function for each image individually, or based on all images?:All: Across cycles
+    Smoothing method:Fit Polynomial
+    Method to calculate smoothing filter size:Automatic
+    Approximate object diameter:10
+    Smoothing filter size:20
+    Retain the averaged image?:No
+    Name the averaged image:IllumBlueAvg
+    Retain the dilated image?:No
+    Name the dilated image:IllumBlueDilated
+    Automatically calculate spline parameters?:Yes
+    Background mode:auto
+    Number of spline points:5
+    Background threshold:2
+    Image resampling factor:2
+    Maximum number of iterations:40
+    Residual value for convergence:0.001
+
+Resize:[module_num:7|svn_version:'Unknown'|variable_revision_number:5|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:IllumDNA
+    Name the output image:UpsampledIllumDNA
+    Resizing method:Resize by specifying desired final dimensions
+    X Resizing factor:5
+    Y Resizing factor:5
+    Z Resizing factor:1.0
+    Width (x) of the final image:100
+    Height (y) of the final image:100
+    # of planes (z) in the final image:10
+    Interpolation method:Bilinear
+    Method to specify the dimensions:Image
+    Select the image with the desired dimensions:OrigDNA
+    Additional image count:0
+
+Resize:[module_num:8|svn_version:'Unknown'|variable_revision_number:5|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:OrigER
+    Name the output image:DownsampledER
+    Resizing method:Resize by a fraction or multiple of the original size
+    X Resizing factor:0.2
+    Y Resizing factor:0.2
+    Z Resizing factor:1.0
+    Width (x) of the final image:100
+    Height (y) of the final image:100
+    # of planes (z) in the final image:10
+    Interpolation method:Bilinear
+    Method to specify the dimensions:Manual
+    Select the image with the desired dimensions:None
+    Additional image count:0
+
+CorrectIlluminationCalculate:[module_num:9|svn_version:'Unknown'|variable_revision_number:2|show_window:False|notes:['Smoothing method changed from Median Filter to Fit Polynomial on 2026-12-15: the Median Filter approach on the 0.2x-downsampled average was picking up real cell/debris signal (blobby, non-smooth illumination maps) rather than a clean illumination field. Fit Polynomial fits a single smooth low-order 2D surface, so it cannot represent local blobs by construction -- confirmed via a headless CellProfiler comparison on plate CARD-CelIns-CX7_260814100001 (see 1.illumination_correction/README.md and illum_fitpoly_comparison.png). This reproduces the smoothness of CorrectIlluminationCalculate\'s Background method at Regular method\'s speed (Background\'s per-image block-statistic step adds real per-image cost; Fit Polynomial does not, regardless of Regular/Background), so Regular + All: Across cycles + Rescale:Yes is kept unchanged -- no downstream CorrectIlluminationApply change needed.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:DownsampledER
+    Name the output image:IllumER
+    Select how the illumination function is calculated:Regular
+    Dilate objects in the final averaged image?:No
+    Dilation radius:1
+    Block size:60
+    Rescale the illumination function?:Yes
+    Calculate function for each image individually, or based on all images?:All: Across cycles
+    Smoothing method:Fit Polynomial
+    Method to calculate smoothing filter size:Automatic
+    Approximate object diameter:10
+    Smoothing filter size:40
+    Retain the averaged image?:No
+    Name the averaged image:IllumBlueAvg
+    Retain the dilated image?:No
+    Name the dilated image:IllumBlueDilated
+    Automatically calculate spline parameters?:Yes
+    Background mode:auto
+    Number of spline points:5
+    Background threshold:2
+    Image resampling factor:2
+    Maximum number of iterations:40
+    Residual value for convergence:0.001
+
+Resize:[module_num:10|svn_version:'Unknown'|variable_revision_number:5|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:IllumER
+    Name the output image:UpsampledIllumER
+    Resizing method:Resize by specifying desired final dimensions
+    X Resizing factor:5
+    Y Resizing factor:5
+    Z Resizing factor:1.0
+    Width (x) of the final image:100
+    Height (y) of the final image:100
+    # of planes (z) in the final image:10
+    Interpolation method:Bilinear
+    Method to specify the dimensions:Image
+    Select the image with the desired dimensions:OrigER
+    Additional image count:0
+
+Resize:[module_num:11|svn_version:'Unknown'|variable_revision_number:5|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:OrigActin
+    Name the output image:DownsampledActin
+    Resizing method:Resize by a fraction or multiple of the original size
+    X Resizing factor:0.2
+    Y Resizing factor:0.2
+    Z Resizing factor:1.0
+    Width (x) of the final image:100
+    Height (y) of the final image:100
+    # of planes (z) in the final image:10
+    Interpolation method:Bilinear
+    Method to specify the dimensions:Manual
+    Select the image with the desired dimensions:None
+    Additional image count:0
+
+CorrectIlluminationCalculate:[module_num:12|svn_version:'Unknown'|variable_revision_number:2|show_window:False|notes:['Smoothing method changed from Median Filter to Fit Polynomial on 2026-12-15: the Median Filter approach on the 0.2x-downsampled average was picking up real cell/debris signal (blobby, non-smooth illumination maps) rather than a clean illumination field. Fit Polynomial fits a single smooth low-order 2D surface, so it cannot represent local blobs by construction -- confirmed via a headless CellProfiler comparison on plate CARD-CelIns-CX7_260814100001 (see 1.illumination_correction/README.md and illum_fitpoly_comparison.png). This reproduces the smoothness of CorrectIlluminationCalculate\'s Background method at Regular method\'s speed (Background\'s per-image block-statistic step adds real per-image cost; Fit Polynomial does not, regardless of Regular/Background), so Regular + All: Across cycles + Rescale:Yes is kept unchanged -- no downstream CorrectIlluminationApply change needed.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:DownsampledActin
+    Name the output image:IllumActin
+    Select how the illumination function is calculated:Regular
+    Dilate objects in the final averaged image?:No
+    Dilation radius:1
+    Block size:60
+    Rescale the illumination function?:Yes
+    Calculate function for each image individually, or based on all images?:All: Across cycles
+    Smoothing method:Fit Polynomial
+    Method to calculate smoothing filter size:Automatic
+    Approximate object diameter:10
+    Smoothing filter size:40
+    Retain the averaged image?:No
+    Name the averaged image:IllumBlueAvg
+    Retain the dilated image?:No
+    Name the dilated image:IllumBlueDilated
+    Automatically calculate spline parameters?:Yes
+    Background mode:auto
+    Number of spline points:5
+    Background threshold:2
+    Image resampling factor:2
+    Maximum number of iterations:40
+    Residual value for convergence:0.001
+
+Resize:[module_num:13|svn_version:'Unknown'|variable_revision_number:5|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:IllumActin
+    Name the output image:UpsampledIllumActin
+    Resizing method:Resize by specifying desired final dimensions
+    X Resizing factor:5
+    Y Resizing factor:5
+    Z Resizing factor:1.0
+    Width (x) of the final image:100
+    Height (y) of the final image:100
+    # of planes (z) in the final image:10
+    Interpolation method:Bilinear
+    Method to specify the dimensions:Image
+    Select the image with the desired dimensions:OrigActin
+    Additional image count:0
+
+Resize:[module_num:14|svn_version:'Unknown'|variable_revision_number:5|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:OrigPM
+    Name the output image:DownsampledPM
+    Resizing method:Resize by a fraction or multiple of the original size
+    X Resizing factor:0.2
+    Y Resizing factor:0.2
+    Z Resizing factor:1.0
+    Width (x) of the final image:100
+    Height (y) of the final image:100
+    # of planes (z) in the final image:10
+    Interpolation method:Bilinear
+    Method to specify the dimensions:Manual
+    Select the image with the desired dimensions:None
+    Additional image count:0
+
+CorrectIlluminationCalculate:[module_num:15|svn_version:'Unknown'|variable_revision_number:2|show_window:False|notes:['Smoothing method changed from Median Filter to Fit Polynomial on 2026-12-15: the Median Filter approach on the 0.2x-downsampled average was picking up real cell/debris signal (blobby, non-smooth illumination maps) rather than a clean illumination field. Fit Polynomial fits a single smooth low-order 2D surface, so it cannot represent local blobs by construction -- confirmed via a headless CellProfiler comparison on plate CARD-CelIns-CX7_260814100001 (see 1.illumination_correction/README.md and illum_fitpoly_comparison.png). This reproduces the smoothness of CorrectIlluminationCalculate\'s Background method at Regular method\'s speed (Background\'s per-image block-statistic step adds real per-image cost; Fit Polynomial does not, regardless of Regular/Background), so Regular + All: Across cycles + Rescale:Yes is kept unchanged -- no downstream CorrectIlluminationApply change needed.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:DownsampledPM
+    Name the output image:IllumPM
+    Select how the illumination function is calculated:Regular
+    Dilate objects in the final averaged image?:No
+    Dilation radius:1
+    Block size:60
+    Rescale the illumination function?:Yes
+    Calculate function for each image individually, or based on all images?:All: Across cycles
+    Smoothing method:Fit Polynomial
+    Method to calculate smoothing filter size:Automatic
+    Approximate object diameter:10
+    Smoothing filter size:40
+    Retain the averaged image?:No
+    Name the averaged image:IllumBlueAvg
+    Retain the dilated image?:No
+    Name the dilated image:IllumBlueDilated
+    Automatically calculate spline parameters?:Yes
+    Background mode:auto
+    Number of spline points:5
+    Background threshold:2
+    Image resampling factor:2
+    Maximum number of iterations:40
+    Residual value for convergence:0.001
+
+Resize:[module_num:16|svn_version:'Unknown'|variable_revision_number:5|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:IllumPM
+    Name the output image:UpsampledIllumPM
+    Resizing method:Resize by specifying desired final dimensions
+    X Resizing factor:5
+    Y Resizing factor:5
+    Z Resizing factor:1.0
+    Width (x) of the final image:100
+    Height (y) of the final image:100
+    # of planes (z) in the final image:10
+    Interpolation method:Bilinear
+    Method to specify the dimensions:Image
+    Select the image with the desired dimensions:OrigPM
+    Additional image count:0
+
+Resize:[module_num:17|svn_version:'Unknown'|variable_revision_number:5|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:OrigMito
+    Name the output image:DownsampledMito
+    Resizing method:Resize by a fraction or multiple of the original size
+    X Resizing factor:0.2
+    Y Resizing factor:0.2
+    Z Resizing factor:1.0
+    Width (x) of the final image:100
+    Height (y) of the final image:100
+    # of planes (z) in the final image:10
+    Interpolation method:Bilinear
+    Method to specify the dimensions:Manual
+    Select the image with the desired dimensions:None
+    Additional image count:0
+
+CorrectIlluminationCalculate:[module_num:18|svn_version:'Unknown'|variable_revision_number:2|show_window:False|notes:['Smoothing method changed from Median Filter to Fit Polynomial on 2026-12-15: the Median Filter approach on the 0.2x-downsampled average was picking up real cell/debris signal (blobby, non-smooth illumination maps) rather than a clean illumination field. Fit Polynomial fits a single smooth low-order 2D surface, so it cannot represent local blobs by construction -- confirmed via a headless CellProfiler comparison on plate CARD-CelIns-CX7_260814100001 (see 1.illumination_correction/README.md and illum_fitpoly_comparison.png). This reproduces the smoothness of CorrectIlluminationCalculate\'s Background method at Regular method\'s speed (Background\'s per-image block-statistic step adds real per-image cost; Fit Polynomial does not, regardless of Regular/Background), so Regular + All: Across cycles + Rescale:Yes is kept unchanged -- no downstream CorrectIlluminationApply change needed.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:DownsampledMito
+    Name the output image:IllumMito
+    Select how the illumination function is calculated:Regular
+    Dilate objects in the final averaged image?:No
+    Dilation radius:1
+    Block size:60
+    Rescale the illumination function?:Yes
+    Calculate function for each image individually, or based on all images?:All: Across cycles
+    Smoothing method:Fit Polynomial
+    Method to calculate smoothing filter size:Automatic
+    Approximate object diameter:10
+    Smoothing filter size:40
+    Retain the averaged image?:No
+    Name the averaged image:IllumBlueAvg
+    Retain the dilated image?:No
+    Name the dilated image:IllumBlueDilated
+    Automatically calculate spline parameters?:Yes
+    Background mode:auto
+    Number of spline points:5
+    Background threshold:2
+    Image resampling factor:2
+    Maximum number of iterations:40
+    Residual value for convergence:0.001
+
+Resize:[module_num:19|svn_version:'Unknown'|variable_revision_number:5|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:IllumMito
+    Name the output image:UpsampledIllumMito
+    Resizing method:Resize by specifying desired final dimensions
+    X Resizing factor:5
+    Y Resizing factor:5
+    Z Resizing factor:1.0
+    Width (x) of the final image:100
+    Height (y) of the final image:100
+    # of planes (z) in the final image:10
+    Interpolation method:Bilinear
+    Method to specify the dimensions:Image
+    Select the image with the desired dimensions:OrigMito
+    Additional image count:0
+
+SaveImages:[module_num:20|svn_version:'Unknown'|variable_revision_number:16|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the type of image to save:Image
+    Select the image to save:UpsampledIllumActin
+    Select method for constructing file names:Single name
+    Select image name for file prefix:None
+    Enter single file name:\g<Plate>_IllumActin
+    Number of digits:4
+    Append a suffix to the image file name?:No
+    Text to append to the image name:
+    Saved file format:npy
+    Output file location:Default Output Folder|
+    Image bit depth:8-bit integer
+    Overwrite existing files without warning?:No
+    When to save:Last cycle
+    Record the file and path information to the saved image?:No
+    Create subfolders in the output folder?:No
+    Base image folder:Elsewhere...|
+    How to save the series:T (Time)
+    Save with lossless compression?:No
+
+SaveImages:[module_num:21|svn_version:'Unknown'|variable_revision_number:16|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the type of image to save:Image
+    Select the image to save:UpsampledIllumDNA
+    Select method for constructing file names:Single name
+    Select image name for file prefix:None
+    Enter single file name:\g<Plate>_IllumDNA
+    Number of digits:4
+    Append a suffix to the image file name?:No
+    Text to append to the image name:
+    Saved file format:npy
+    Output file location:Default Output Folder|
+    Image bit depth:8-bit integer
+    Overwrite existing files without warning?:No
+    When to save:Last cycle
+    Record the file and path information to the saved image?:No
+    Create subfolders in the output folder?:No
+    Base image folder:Elsewhere...|
+    How to save the series:T (Time)
+    Save with lossless compression?:No
+
+SaveImages:[module_num:22|svn_version:'Unknown'|variable_revision_number:16|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the type of image to save:Image
+    Select the image to save:UpsampledIllumER
+    Select method for constructing file names:Single name
+    Select image name for file prefix:None
+    Enter single file name:\g<Plate>_IllumER
+    Number of digits:4
+    Append a suffix to the image file name?:No
+    Text to append to the image name:
+    Saved file format:npy
+    Output file location:Default Output Folder|
+    Image bit depth:8-bit integer
+    Overwrite existing files without warning?:No
+    When to save:Last cycle
+    Record the file and path information to the saved image?:No
+    Create subfolders in the output folder?:No
+    Base image folder:Elsewhere...|
+    How to save the series:T (Time)
+    Save with lossless compression?:No
+
+SaveImages:[module_num:23|svn_version:'Unknown'|variable_revision_number:16|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the type of image to save:Image
+    Select the image to save:UpsampledIllumMito
+    Select method for constructing file names:Single name
+    Select image name for file prefix:None
+    Enter single file name:\g<Plate>_IllumMito
+    Number of digits:4
+    Append a suffix to the image file name?:No
+    Text to append to the image name:
+    Saved file format:npy
+    Output file location:Default Output Folder|
+    Image bit depth:8-bit integer
+    Overwrite existing files without warning?:No
+    When to save:Last cycle
+    Record the file and path information to the saved image?:No
+    Create subfolders in the output folder?:No
+    Base image folder:Elsewhere...|
+    How to save the series:T (Time)
+    Save with lossless compression?:No
+
+SaveImages:[module_num:24|svn_version:'Unknown'|variable_revision_number:16|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the type of image to save:Image
+    Select the image to save:UpsampledIllumPM
+    Select method for constructing file names:Single name
+    Select image name for file prefix:None
+    Enter single file name:\g<Plate>_IllumPM
+    Number of digits:4
+    Append a suffix to the image file name?:No
+    Text to append to the image name:
+    Saved file format:npy
+    Output file location:Default Output Folder|
+    Image bit depth:8-bit integer
+    Overwrite existing files without warning?:No
+    When to save:Last cycle
+    Record the file and path information to the saved image?:No
+    Create subfolders in the output folder?:No
+    Base image folder:Elsewhere...|
+    How to save the series:T (Time)
+    Save with lossless compression?:No

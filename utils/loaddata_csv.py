@@ -404,7 +404,10 @@ def add_illumination_columns_to_loaddata_csvs(
     -----
     - Illumination prefix is assumed to be "Illum"
     - Image prefix is assumed to be "Orig"
-    - Output CSVs are always written to output_dir (no in-place overwriting)
+    - Output CSVs are written to output_dir (no in-place overwriting)
+    - A CSV is only written when every illumination function is found, so plates that
+      have not been through illumination correction yet are reported instead of being
+      saved with empty illumination columns
 
     Parameters
     ----------
@@ -424,7 +427,8 @@ def add_illumination_columns_to_loaddata_csvs(
     Returns
     -------
     Dict[Path, pd.DataFrame]
-        Mapping of input CSV paths to updated DataFrames.
+        Mapping of input CSV paths to updated DataFrames (only CSVs with every
+        illumination function found).
     """
     # Resolve path and set up output dir if not already created
     illum_directory = Path(illum_directory).expanduser().resolve()
@@ -481,6 +485,10 @@ def add_illumination_columns_to_loaddata_csvs(
                     df.loc[plate_mask, fname_col] = pd.NA
                     df.loc[plate_mask, fpath_col] = pd.NA
 
+        # Skip saving if any illum function is missing (CellProfiler would fail on this CSV)
+        if any(missing[0] == csv_path for missing in missing_files):
+            continue
+
         # Append updated loaddata csvs to list
         updated_loaddata_dfs[csv_path] = df
 
@@ -490,7 +498,7 @@ def add_illumination_columns_to_loaddata_csvs(
 
     # Report missing illum functions
     if missing_files:
-        print("⚠️ Missing illumination files:")
+        print("⚠️ Missing illumination files (LoadData CSVs not saved for these plates):")
         for csv_path, plate, ch, path in missing_files:
             print(f"{csv_path}: plate={plate}, channel={ch}, expected={path}")
 

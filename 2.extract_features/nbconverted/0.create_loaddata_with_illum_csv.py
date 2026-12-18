@@ -15,16 +15,29 @@
 # | d3 | OrigER |
 # | d4 | OrigDNA |
 # 
+# Run once per `plate_group` (`icm_dcm`, `hlhs`, or `y2_y3`, matching [1.illumination_correction](../1.illumination_correction/)).
 
 # In[ ]:
 
 
+import argparse
+import sys
 from pathlib import Path
 
-import sys
+from IPython.display import display
 
 sys.path.append("../utils")
 import loaddata_csv
+
+
+# ## Helper functions
+
+# In[ ]:
+
+
+def str_to_bool(value) -> bool:
+    """Convert a CLI string (e.g., "true", "1", "yes") to a boolean."""
+    return str(value).strip().lower() in ("1", "true", "yes")
 
 
 # ## Set paths and variables
@@ -32,15 +45,45 @@ import loaddata_csv
 # In[ ]:
 
 
-# Set path to find original loaddata csv files
-orig_loaddata_csvs = Path("../1.illumination_correction/loaddata_csvs").resolve()
+# Select which group of plates to process: "icm_dcm", "hlhs", or "y2_y3"
+plate_group = "icm_dcm"
 
-# Set output directory for loaddata csvs
-output_dir = Path("loaddata_csvs")
-output_dir.mkdir(exist_ok=True)
+# Optional CLI fallback for direct script-style execution
+parser = argparse.ArgumentParser(add_help=False)
+parser.add_argument(
+    "--plate-group", dest="plate_group", choices=["icm_dcm", "hlhs", "y2_y3"], default=plate_group
+)
+args, _ = parser.parse_known_args(sys.argv[1:])
+plate_group = args.plate_group
 
-# Set path for illum_directory
-illum_directory = Path("../1.illumination_correction/illum_directory")
+# Per-group source LoadData CSVs / illumination functions (from 1.illumination_correction)
+# and output directory for the LoadData CSVs with illumination function columns added
+PLATE_GROUPS = {
+    "icm_dcm": {
+        "orig_loaddata_csvs": Path("../1.illumination_correction/loaddata_csvs"),
+        "output_dir": Path("loaddata_csvs"),
+        "illum_directory": Path("../1.illumination_correction/illum_directory"),
+    },
+    "hlhs": {
+        "orig_loaddata_csvs": Path(
+            "../1.illumination_correction/loaddata_csvs/loaddata_csvs_hlhs"
+        ),
+        "output_dir": Path("loaddata_csvs/hlhs_run"),
+        "illum_directory": Path("../1.illumination_correction/illum_directory/hlhs_run"),
+    },
+    "y2_y3": {
+        "orig_loaddata_csvs": Path(
+            "../1.illumination_correction/loaddata_csvs/loaddata_csvs_y2_y3"
+        ),
+        "output_dir": Path("loaddata_csvs/y2_y3"),
+        "illum_directory": Path("../1.illumination_correction/illum_directory/y2_y3"),
+    },
+}
+group_cfg = PLATE_GROUPS[plate_group]
+orig_loaddata_csvs = group_cfg["orig_loaddata_csvs"].resolve(strict=True)
+output_dir = group_cfg["output_dir"]
+illum_directory = group_cfg["illum_directory"]
+output_dir.mkdir(parents=True, exist_ok=True)
 
 # Set channel mapping to assign name in LoadData CSV
 CHANNEL_MAP = {
@@ -54,11 +97,11 @@ CHANNEL_MAP = {
 
 # ## Update and save the LoadData CSV with illumination function columns
 
-# In[4]:
+# In[ ]:
 
 
 updated_dfs = loaddata_csv.add_illumination_columns_to_loaddata_csvs(
-    loaddata_csv_paths=list(orig_loaddata_csvs.glob("loaddata_*.csv")),
+    loaddata_csv_paths=sorted(orig_loaddata_csvs.glob("loaddata_*.csv")),
     illum_directory=illum_directory,
     channel_map=CHANNEL_MAP,
     output_dir=output_dir,

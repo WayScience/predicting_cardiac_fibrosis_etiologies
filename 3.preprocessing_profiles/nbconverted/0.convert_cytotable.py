@@ -28,8 +28,8 @@ logging.getLogger().setLevel(logging.ERROR)
 # In[ ]:
 
 
-# Set if this run is for the HLHS dataset (will be updated by papermill)
-hlhs_run = False
+# Select which group of plates to process: "icm_dcm", "hlhs", or "y2_y3" (will be updated by papermill)
+plate_group = "icm_dcm"
 
 
 # Optional CLI fallback for direct script-style execution.
@@ -39,21 +39,21 @@ def _str_to_bool(value):
 
 parser = argparse.ArgumentParser(add_help=False)
 parser.add_argument(
-    "--hlhs-run", dest="hlhs_run", type=_str_to_bool, default=hlhs_run
+    "--plate-group", dest="plate_group", choices=["icm_dcm", "hlhs", "y2_y3"], default=plate_group
 )
 args, _ = parser.parse_known_args(sys.argv[1:])
-hlhs_run = args.hlhs_run
+plate_group = args.plate_group
 
 
 # ## Set paths and variables
 
-# In[2]:
+# In[ ]:
 
 
 # preset configurations based on typical CellProfiler outputs
 preset = "cellprofiler_sqlite_pycytominer"
 
-if hlhs_run:
+if plate_group == "hlhs":
     # update preset to include site metadata and cell counts
     joins = presets.config["cellprofiler_sqlite_pycytominer"]["CONFIG_JOINS"].replace(
         "Image_Metadata_Well,",
@@ -65,7 +65,7 @@ if hlhs_run:
         "COLUMNS('Image_FileName_.*'),\n COLUMNS('Image_PathName_.*'),",
     )
 else:
-    # update preset to include site metadata and cell counts
+    # icm_dcm and y2_y3 share the same (non-HLHS) metadata/join format
     joins = presets.config["cellprofiler_sqlite_pycytominer"]["CONFIG_JOINS"].replace(
         "Image_Metadata_Well,",
         "Image_Metadata_Well, Image_Metadata_Site,",
@@ -80,13 +80,24 @@ else:
 # type of file output
 dest_datatype = "parquet"
 
-# set path to directory with SQLite files and output directory for processed data
-if hlhs_run:
-    sqlite_dir = pathlib.Path("../2.extract_features/cp_output/hlhs_run")
-    output_dir = pathlib.Path("data/converted_profiles/hlhs")
-else:
-    sqlite_dir = pathlib.Path("../2.extract_features/cp_output")
-    output_dir = pathlib.Path("data/converted_profiles")
+# Per-group directory with SQLite files and output directory for processed data
+PLATE_GROUPS = {
+    "icm_dcm": {
+        "sqlite_dir": pathlib.Path("../2.extract_features/cp_output"),
+        "output_dir": pathlib.Path("data/converted_profiles"),
+    },
+    "hlhs": {
+        "sqlite_dir": pathlib.Path("../2.extract_features/cp_output/hlhs_run"),
+        "output_dir": pathlib.Path("data/converted_profiles/hlhs"),
+    },
+    "y2_y3": {
+        "sqlite_dir": pathlib.Path("../2.extract_features/cp_output/y2_y3"),
+        "output_dir": pathlib.Path("data/converted_profiles/y2_y3"),
+    },
+}
+group_cfg = PLATE_GROUPS[plate_group]
+sqlite_dir = group_cfg["sqlite_dir"]
+output_dir = group_cfg["output_dir"]
 output_dir.mkdir(parents=True, exist_ok=True)
 
 plate_names = []

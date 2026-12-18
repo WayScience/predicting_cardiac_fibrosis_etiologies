@@ -22,13 +22,39 @@ from pycytominer import aggregate, annotate, feature_select, normalize
 from pycytominer.cyto_utils import infer_cp_features
 
 
-# ## Papermill parameters
+# ## Helper functions
 
 # In[2]:
 
 
-# Set if this run is for the HLHS dataset (will be updated by papermill)
-hlhs_run = False
+def get_platemap_path(
+    plate: str, barcode_platemap_df: pd.DataFrame, platemap_dir: pathlib.Path
+) -> pathlib.Path:
+    """Find the platemap CSV for a plate using the barcode-platemap file.
+
+    Each plate has one row in barcode_platemap.csv, with the platemap name being
+    the platemap CSV file name without the "_platemap.csv" suffix.
+    """
+    platemap_names = barcode_platemap_df.loc[
+        barcode_platemap_df["plate"] == plate, "platemap"
+    ]
+    if len(platemap_names) != 1:
+        raise ValueError(
+            f"Expected one platemap for {plate} but found {len(platemap_names)}. "
+            "Add the plate to 0.download_data/metadata/barcode_platemap.csv."
+        )
+    return (platemap_dir / f"{platemap_names.iloc[0]}_platemap.csv").resolve(
+        strict=True
+    )
+
+
+# ## Papermill parameters
+
+# In[ ]:
+
+
+# Select which group of plates to process: "icm_dcm", "hlhs", or "y2_y3" (will be updated by papermill)
+plate_group = "icm_dcm"
 
 
 # Optional CLI fallback for direct script-style execution.
@@ -38,35 +64,40 @@ def _str_to_bool(value):
 
 parser = argparse.ArgumentParser(add_help=False)
 parser.add_argument(
-    "--hlhs-run", dest="hlhs_run", type=_str_to_bool, default=hlhs_run
+    "--plate-group", dest="plate_group", choices=["icm_dcm", "hlhs", "y2_y3"], default=plate_group
 )
 args, _ = parser.parse_known_args(sys.argv[1:])
-hlhs_run = args.hlhs_run
+plate_group = args.plate_group
 
 
 # ## Set paths and variables
 
-# In[3]:
+# In[ ]:
 
 
-# Path to directories
-if hlhs_run:
-    single_cell_dir = pathlib.Path("./data/single_cell_profiles/hlhs")
-    output_dir = pathlib.Path("./data/bulk_profiles/hlhs")
-else:
-    single_cell_dir = pathlib.Path("./data/single_cell_profiles")
-    output_dir = pathlib.Path("./data/bulk_profiles")
+# Per-group directories
+PLATE_GROUPS = {
+    "icm_dcm": {
+        "single_cell_dir": pathlib.Path("./data/single_cell_profiles"),
+        "output_dir": pathlib.Path("./data/bulk_profiles"),
+    },
+    "hlhs": {
+        "single_cell_dir": pathlib.Path("./data/single_cell_profiles/hlhs"),
+        "output_dir": pathlib.Path("./data/bulk_profiles/hlhs"),
+    },
+    "y2_y3": {
+        "single_cell_dir": pathlib.Path("./data/single_cell_profiles/y2_y3"),
+        "output_dir": pathlib.Path("./data/bulk_profiles/y2_y3"),
+    },
+}
+group_cfg = PLATE_GROUPS[plate_group]
+single_cell_dir = group_cfg["single_cell_dir"]
+output_dir = group_cfg["output_dir"]
 output_dir.mkdir(parents=True, exist_ok=True)
 
-# Select the platemap based on the run type
-platemap_file = (
-    "hlhs_heart_failure_subtypes_platemap.csv"
-    if hlhs_run
-    else "nf_heart_failure_subtypes_platemap.csv"
-)
-platemap_path = pathlib.Path(
-    f"../0.download_data/metadata/platemaps/{platemap_file}"
-).resolve(strict=True)
+# Each plate is annotated with its own platemap (plate to platemap mapping is in barcode_platemap.csv)
+metadata_dir = pathlib.Path("../0.download_data/metadata")
+barcode_platemap_df = pd.read_csv(metadata_dir / "barcode_platemap.csv")
 
 # Columns to aggregate by (one profile per well)
 strata = ["Metadata_Plate", "Metadata_Well"]
@@ -96,15 +127,25 @@ if not plate_info_dictionary:
 pprint.pprint(plate_info_dictionary, indent=4)
 
 
-# ## Load the platemap
+# ## Load the platemaps
 # 
+# Each plate is annotated with its own platemap.
 # Only `NA` is read as missing so the `None` treatment is kept as a string (the same as in the single-cell profiles), and healthy hearts have a missing heart failure type.
 
-# In[4]:
+# In[5]:
 
 
-platemap_df = pd.read_csv(platemap_path, keep_default_na=False, na_values=["NA"])
-platemap_df.head()
+platemap_dfs = {
+    plate: pd.read_csv(
+        get_platemap_path(plate, barcode_platemap_df, metadata_dir / "platemaps"),
+        keep_default_na=False,
+        na_values=["NA"],
+    )
+    for plate in plate_info_dictionary
+}
+
+# Show which platemap is used for each plate
+barcode_platemap_df[barcode_platemap_df["plate"].isin(plate_info_dictionary)]
 
 
 # ## Process data with pycytominer
@@ -116,7 +157,7 @@ platemap_df.head()
 # 3. Normalize the wells to all wells on the plate
 # 4. Feature select (including dropping features with extreme normalized values)
 
-# In[5]:
+# In[6]:
 
 
 for plate, sc_annotated_path in plate_info_dictionary.items():
@@ -156,7 +197,7 @@ for plate, sc_annotated_path in plate_info_dictionary.items():
     # Step 2: Annotation
     annotate(
         profiles=output_aggregated_file,
-        platemap=platemap_df,
+        platemap=platemap_dfs[plate],
         join_on=["Metadata_well_position", "Metadata_Well"],
         output_file=output_annotated_file,
         output_type="parquet",
@@ -190,7 +231,7 @@ for plate, sc_annotated_path in plate_info_dictionary.items():
 
 # ## Check the output files
 
-# In[6]:
+# In[7]:
 
 
 bulk_summary = []
@@ -224,7 +265,7 @@ for plate in plate_info_dictionary:
 pd.DataFrame(bulk_summary)
 
 
-# In[7]:
+# In[8]:
 
 
 # Check the metadata of the final well-level profiles for the last plate

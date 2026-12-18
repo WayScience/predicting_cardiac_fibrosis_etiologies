@@ -79,6 +79,7 @@ plot_heart_number_platemap <- function(platemap_df, plate, colors, caption) {
         guides(fill = guide_legend(override.aes = list(size = 6)))
 }
 
+
 platemap_dir <- file.path("platemaps")
 platemap_files <- list.files(platemap_dir, pattern = "_platemap\\.csv$", full.names = TRUE)
 print(platemap_files)
@@ -200,6 +201,7 @@ ggsave(
 
 heart_number_platemap
 
+
 # Platemap with the well color showing the heart failure subtype and the heart number in each well
 plate <- "hlhs_heart_failure_subtypes"
 
@@ -224,3 +226,29 @@ ggsave(
 )
 
 heart_number_platemap
+
+
+# Platemaps with the well color showing the heart failure subtype and the heart number and sex in each well
+for (plate in c("plate3_heart_failure_subtypes", "plate4_heart_failure_subtypes")) {
+    # Label with the heart number and sex (M = male, F = female) from the platemap
+    platemap_df <- platemap_dfs[[plate]] %>%
+        dplyr::mutate(well_label = paste0(heart_number, sex))
+
+    heart_number_platemap <- plot_heart_number_platemap(
+        platemap_df,
+        plate,
+        heart_failure_type_colors,
+        caption = "Label in well = heart number and sex (M = male, F = female)"
+    )
+
+    ggsave(
+        file.path(output_fig_dir, paste0(plate, "_platemap_figure_heart_numbers.png")),
+        heart_number_platemap,
+        dpi = 500,
+        height = 5.5,
+        width = 10.5,
+        bg = "white"
+    )
+
+    print(heart_number_platemap)
+}

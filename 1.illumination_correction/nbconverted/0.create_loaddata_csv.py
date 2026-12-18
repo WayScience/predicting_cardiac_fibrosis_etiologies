@@ -15,10 +15,11 @@
 # | d3 | OrigER |
 # | d4 | OrigDNA |
 # 
-# > NOTE: If running dataset with HLHS hearts (known as `hlhs_run` or `hlhs`), then there is metadata associated to the media "conditions" in the plate paths that can be added as metadata. Subsequent plates do not have this thus do not need this metadata column included.
+# Run once per `plate_group` (`icm_dcm`, `hlhs`, or `y2_y3`) -- see the "Set which group of plates to run" cell below.
 # 
+# > NOTE: If running the HLHS group (`plate_group = "hlhs"`), then there is metadata associated to the media "conditions" in the plate paths that can be added as metadata. Other groups do not have this, so do not need this metadata column included.
 
-# In[ ]:
+# In[1]:
 
 
 import re
@@ -26,18 +27,22 @@ import sys
 from pathlib import Path
 
 import pandas as pd
+from IPython.display import display
 
 sys.path.append("../utils")
 import loaddata_csv
 
 
-# ## Set if the run is specific for HLHS or not
+# ## Set which group of plates to run
 
-# In[2]:
+# In[ ]:
 
 
-# Set if the dataset is run HLHS run (different formatting)
-hlhs_run = False
+# Select which group of plates to process: "icm_dcm" (the 3 ICM/DCM subtyping plates
+# going into the final model), "hlhs" (HLHS, one-time run), or "y2_y3" (excluded from the
+# model for now, kept separate -- see 1.illumination_correction/README.md and the
+# "Gardening TODOs" GitHub issue)
+plate_group = "icm_dcm"
 
 
 # ## Set regular expressions for how to find metadata in file and folder names
@@ -65,41 +70,57 @@ plate_folder_pattern = re.compile(r"CARD-CelIns-CX7_[A-Za-z0-9_-]+")
 # 
 # Update `IMAGE_INPUTS` to point to one or more image directories or individual image files. `Metadata_Condition` is taken from each image file's parent directory name.
 
-# In[4]:
+# In[ ]:
 
 
 repo_root = Path("..").resolve()
 
-# Path(s) to image directories
-if hlhs_run:
-    IMAGE_INPUTS = [
-        Path(
-            "/home/jenna/mnt/bandicoot/CFReT_subtyping_data/images/x2/CARD-CelIns-CX7_260407120001"
-        ),
-        Path(
-            "/home/jenna/mnt/bandicoot/CFReT_subtyping_data/images/x3/CARD-CelIns-CX7_260407190001"
-        ),
-    ]
-else:
-    IMAGE_INPUTS = [
-        Path(
-            "/home/jenna/mnt/Way_McKinsey_Cardiac_Fibrosis/Heart_Subtypes_data/2_with NF/CARD-CelIns-CX7_260814100001"
-        ),
-        Path(
-            "/home/jenna/mnt/Way_McKinsey_Cardiac_Fibrosis/Heart_Subtypes_data/2_with NF/CARD-CelIns-CX7_260817090001"
-        ),
-        Path(
-            "/home/jenna/mnt/Way_McKinsey_Cardiac_Fibrosis/Heart_Subtypes_data/2_with NF/CARD-CelIns-CX7_260817180001"
-        )
-    ]
+# Main folder with the heart subtype images (WILL NEED TO CHANGE ON YOUR LOCAL MACHINE)
+subtypes_data_dir = Path("/home/jenna/mnt/Way_McKinsey_Cardiac_Fibrosis/Heart_Subtypes_data")
+
+# Path(s) to image directories and output directory, per plate_group
+PLATE_GROUPS = {
+    "icm_dcm": {
+        "image_inputs": [
+            # Plate map 2.0 (NF), plate y1
+            subtypes_data_dir / "2_with NF" / "CARD-CelIns-CX7_260814100001",
+            # Plate map 3.0
+            subtypes_data_dir / "3" / "CARD-CelIns-CX7_261202170001",
+            # Plate map 4.0
+            subtypes_data_dir / "4" / "CARD-CelIns-CX7_261203110001",
+        ],
+        "output_dir": Path("loaddata_csvs"),
+        "add_conditions_col": False,
+    },
+    "hlhs": {
+        "image_inputs": [
+            Path(
+                "/home/jenna/mnt/bandicoot/CFReT_subtyping_data/images/x2/CARD-CelIns-CX7_260407120001"
+            ),
+            Path(
+                "/home/jenna/mnt/bandicoot/CFReT_subtyping_data/images/x3/CARD-CelIns-CX7_260407190001"
+            ),
+        ],
+        "output_dir": Path("loaddata_csvs/loaddata_csvs_hlhs"),
+        "add_conditions_col": True,
+    },
+    "y2_y3": {
+        "image_inputs": [
+            # Plate map 2.0 (NF), plates y2 and y3 -- excluded from the ICM/DCM model for
+            # now, see the "Gardening TODOs" GitHub issue
+            subtypes_data_dir / "2_with NF" / "CARD-CelIns-CX7_260817090001",
+            subtypes_data_dir / "2_with NF" / "CARD-CelIns-CX7_260817180001",
+        ],
+        "output_dir": Path("loaddata_csvs/loaddata_csvs_y2_y3"),
+        "add_conditions_col": False,
+    },
+}
+
+IMAGE_INPUTS = PLATE_GROUPS[plate_group]["image_inputs"]
 
 # Set main path to output LoadData CSVs
-OUTPUT_DIR = Path("loaddata_csvs")
+OUTPUT_DIR = PLATE_GROUPS[plate_group]["output_dir"]
 OUTPUT_DIR.mkdir(exist_ok=True, parents=True)
-
-if hlhs_run:
-    OUTPUT_DIR = Path("loaddata_csvs/loaddata_csvs_hlhs")
-    OUTPUT_DIR.mkdir(exist_ok=True, parents=True)
 
 # Used only if a plate cannot be inferred from the file path or filename.
 DEFAULT_PLATE = None
@@ -129,13 +150,10 @@ LOADDATA_COLUMNS = [
 
 # ## Build and save the LoadData CSV
 
-# In[5]:
+# In[ ]:
 
 
-if hlhs_run:
-    ADD_CONDITIONS_COL=True
-else:
-    ADD_CONDITIONS_COL=False
+ADD_CONDITIONS_COL = PLATE_GROUPS[plate_group]["add_conditions_col"]
 
 image_paths = loaddata_csv.collect_image_paths(
     IMAGE_INPUTS, image_extensions=IMAGE_EXTENSIONS

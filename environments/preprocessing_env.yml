@@ -1,3 +1,6 @@
+# DEPRECATED 2026-12-15: replaced by the uv environment in environments/preprocessing/.
+# Kept as-is (not updated further) until the "Gardening TODOs" cleanup, in case anything still
+# needs to be reproduced with it. See environments/preprocessing/README.md for the replacement.
 name: fibrosis_preprocessing_env
 channels:
   - conda-forge

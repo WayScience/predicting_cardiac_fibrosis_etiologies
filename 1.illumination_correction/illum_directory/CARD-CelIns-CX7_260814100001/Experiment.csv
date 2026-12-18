@@ -19,14 +19,14 @@ LoadData:[module_num:1|svn_version:'Unknown'|variable_revision_number:6|show_win
     Select metadata tags for grouping:Plate
     Rescale intensities?:Yes
 
-MeasureImageQuality:[module_num:2|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:['Measure and extract image quality metrics to then use for identifying poor quality images.', '', 'We only extract blur and saturation using default parameters.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+MeasureImageQuality:[module_num:2|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:['Measure and extract image quality metrics to then use for identifying poor quality images.', '', 'Blur metrics disabled 2026-12-15: FlagImage below only skips image sets on saturation (ImageQuality_PercentMaximal), never on blur, so computing blur metrics here was wasted compute. Blur-based filtering happens later, per single cell, in 3.preprocessing_profiles/1.sc_quality_control.ipynb. We only extract saturation using default parameters.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
     Calculate metrics for which images?:All loaded images
     Image count:1
     Scale count:1
     Threshold count:1
     Select the images to measure:
     Include the image rescaling value?:No
-    Calculate blur metrics?:Yes
+    Calculate blur metrics?:No
     Spatial scale for blur measurements:20
     Calculate saturation metrics?:Yes
     Calculate intensity metrics?:No
@@ -141,7 +141,7 @@ Resize:[module_num:5|svn_version:'Unknown'|variable_revision_number:5|show_windo
     Select the image with the desired dimensions:None
     Additional image count:0
 
-CorrectIlluminationCalculate:[module_num:6|svn_version:'Unknown'|variable_revision_number:2|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+CorrectIlluminationCalculate:[module_num:6|svn_version:'Unknown'|variable_revision_number:2|show_window:False|notes:['Smoothing method changed from Median Filter to Fit Polynomial on 2026-12-15: the Median Filter approach on the 0.2x-downsampled average was picking up real cell/debris signal (blobby', ' non-smooth illumination maps) rather than a clean illumination field. Fit Polynomial fits a single smooth low-order 2D surface', ' so it cannot represent local blobs by construction -- confirmed via a headless CellProfiler comparison on plate CARD-CelIns-CX7_260814100001 (see 1.illumination_correction/README.md and illum_fitpoly_comparison.png). This reproduces the smoothness of CorrectIlluminationCalculates Background method at Regular methods speed (Backgrounds per-image block-statistic step adds real per-image cost; Fit Polynomial does not', ' regardless of Regular/Background)', ' so Regular + All: Across cycles + Rescale:Yes is kept unchanged -- no downstream CorrectIlluminationApply change needed.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
     Select the input image:DownsampledDNA
     Name the output image:IllumDNA
     Select how the illumination function is calculated:Regular
@@ -150,8 +150,8 @@ CorrectIlluminationCalculate:[module_num:6|svn_version:'Unknown'|variable_revisi
     Block size:60
     Rescale the illumination function?:Yes
     Calculate function for each image individually, or based on all images?:All: Across cycles
-    Smoothing method:Median Filter
-    Method to calculate smoothing filter size:Manually
+    Smoothing method:Fit Polynomial
+    Method to calculate smoothing filter size:Automatic
     Approximate object diameter:10
     Smoothing filter size:20
     Retain the averaged image?:No
@@ -196,7 +196,7 @@ Resize:[module_num:8|svn_version:'Unknown'|variable_revision_number:5|show_windo
     Select the image with the desired dimensions:None
     Additional image count:0
 
-CorrectIlluminationCalculate:[module_num:9|svn_version:'Unknown'|variable_revision_number:2|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+CorrectIlluminationCalculate:[module_num:9|svn_version:'Unknown'|variable_revision_number:2|show_window:False|notes:['Smoothing method changed from Median Filter to Fit Polynomial on 2026-12-15: the Median Filter approach on the 0.2x-downsampled average was picking up real cell/debris signal (blobby', ' non-smooth illumination maps) rather than a clean illumination field. Fit Polynomial fits a single smooth low-order 2D surface', ' so it cannot represent local blobs by construction -- confirmed via a headless CellProfiler comparison on plate CARD-CelIns-CX7_260814100001 (see 1.illumination_correction/README.md and illum_fitpoly_comparison.png). This reproduces the smoothness of CorrectIlluminationCalculates Background method at Regular methods speed (Backgrounds per-image block-statistic step adds real per-image cost; Fit Polynomial does not', ' regardless of Regular/Background)', ' so Regular + All: Across cycles + Rescale:Yes is kept unchanged -- no downstream CorrectIlluminationApply change needed.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
     Select the input image:DownsampledER
     Name the output image:IllumER
     Select how the illumination function is calculated:Regular
@@ -205,8 +205,8 @@ CorrectIlluminationCalculate:[module_num:9|svn_version:'Unknown'|variable_revisi
     Block size:60
     Rescale the illumination function?:Yes
     Calculate function for each image individually, or based on all images?:All: Across cycles
-    Smoothing method:Median Filter
-    Method to calculate smoothing filter size:Manually
+    Smoothing method:Fit Polynomial
+    Method to calculate smoothing filter size:Automatic
     Approximate object diameter:10
     Smoothing filter size:40
     Retain the averaged image?:No
@@ -251,7 +251,7 @@ Resize:[module_num:11|svn_version:'Unknown'|variable_revision_number:5|show_wind
     Select the image with the desired dimensions:None
     Additional image count:0
 
-CorrectIlluminationCalculate:[module_num:12|svn_version:'Unknown'|variable_revision_number:2|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+CorrectIlluminationCalculate:[module_num:12|svn_version:'Unknown'|variable_revision_number:2|show_window:False|notes:['Smoothing method changed from Median Filter to Fit Polynomial on 2026-12-15: the Median Filter approach on the 0.2x-downsampled average was picking up real cell/debris signal (blobby', ' non-smooth illumination maps) rather than a clean illumination field. Fit Polynomial fits a single smooth low-order 2D surface', ' so it cannot represent local blobs by construction -- confirmed via a headless CellProfiler comparison on plate CARD-CelIns-CX7_260814100001 (see 1.illumination_correction/README.md and illum_fitpoly_comparison.png). This reproduces the smoothness of CorrectIlluminationCalculates Background method at Regular methods speed (Backgrounds per-image block-statistic step adds real per-image cost; Fit Polynomial does not', ' regardless of Regular/Background)', ' so Regular + All: Across cycles + Rescale:Yes is kept unchanged -- no downstream CorrectIlluminationApply change needed.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
     Select the input image:DownsampledActin
     Name the output image:IllumActin
     Select how the illumination function is calculated:Regular
@@ -260,8 +260,8 @@ CorrectIlluminationCalculate:[module_num:12|svn_version:'Unknown'|variable_revis
     Block size:60
     Rescale the illumination function?:Yes
     Calculate function for each image individually, or based on all images?:All: Across cycles
-    Smoothing method:Median Filter
-    Method to calculate smoothing filter size:Manually
+    Smoothing method:Fit Polynomial
+    Method to calculate smoothing filter size:Automatic
     Approximate object diameter:10
     Smoothing filter size:40
     Retain the averaged image?:No
@@ -306,7 +306,7 @@ Resize:[module_num:14|svn_version:'Unknown'|variable_revision_number:5|show_wind
     Select the image with the desired dimensions:None
     Additional image count:0
 
-CorrectIlluminationCalculate:[module_num:15|svn_version:'Unknown'|variable_revision_number:2|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+CorrectIlluminationCalculate:[module_num:15|svn_version:'Unknown'|variable_revision_number:2|show_window:False|notes:['Smoothing method changed from Median Filter to Fit Polynomial on 2026-12-15: the Median Filter approach on the 0.2x-downsampled average was picking up real cell/debris signal (blobby', ' non-smooth illumination maps) rather than a clean illumination field. Fit Polynomial fits a single smooth low-order 2D surface', ' so it cannot represent local blobs by construction -- confirmed via a headless CellProfiler comparison on plate CARD-CelIns-CX7_260814100001 (see 1.illumination_correction/README.md and illum_fitpoly_comparison.png). This reproduces the smoothness of CorrectIlluminationCalculates Background method at Regular methods speed (Backgrounds per-image block-statistic step adds real per-image cost; Fit Polynomial does not', ' regardless of Regular/Background)', ' so Regular + All: Across cycles + Rescale:Yes is kept unchanged -- no downstream CorrectIlluminationApply change needed.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
     Select the input image:DownsampledPM
     Name the output image:IllumPM
     Select how the illumination function is calculated:Regular
@@ -315,8 +315,8 @@ CorrectIlluminationCalculate:[module_num:15|svn_version:'Unknown'|variable_revis
     Block size:60
     Rescale the illumination function?:Yes
     Calculate function for each image individually, or based on all images?:All: Across cycles
-    Smoothing method:Median Filter
-    Method to calculate smoothing filter size:Manually
+    Smoothing method:Fit Polynomial
+    Method to calculate smoothing filter size:Automatic
     Approximate object diameter:10
     Smoothing filter size:40
     Retain the averaged image?:No
@@ -361,7 +361,7 @@ Resize:[module_num:17|svn_version:'Unknown'|variable_revision_number:5|show_wind
     Select the image with the desired dimensions:None
     Additional image count:0
 
-CorrectIlluminationCalculate:[module_num:18|svn_version:'Unknown'|variable_revision_number:2|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+CorrectIlluminationCalculate:[module_num:18|svn_version:'Unknown'|variable_revision_number:2|show_window:False|notes:['Smoothing method changed from Median Filter to Fit Polynomial on 2026-12-15: the Median Filter approach on the 0.2x-downsampled average was picking up real cell/debris signal (blobby', ' non-smooth illumination maps) rather than a clean illumination field. Fit Polynomial fits a single smooth low-order 2D surface', ' so it cannot represent local blobs by construction -- confirmed via a headless CellProfiler comparison on plate CARD-CelIns-CX7_260814100001 (see 1.illumination_correction/README.md and illum_fitpoly_comparison.png). This reproduces the smoothness of CorrectIlluminationCalculates Background method at Regular methods speed (Backgrounds per-image block-statistic step adds real per-image cost; Fit Polynomial does not', ' regardless of Regular/Background)', ' so Regular + All: Across cycles + Rescale:Yes is kept unchanged -- no downstream CorrectIlluminationApply change needed.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
     Select the input image:DownsampledMito
     Name the output image:IllumMito
     Select how the illumination function is calculated:Regular
@@ -370,8 +370,8 @@ CorrectIlluminationCalculate:[module_num:18|svn_version:'Unknown'|variable_revis
     Block size:60
     Rescale the illumination function?:Yes
     Calculate function for each image individually, or based on all images?:All: Across cycles
-    Smoothing method:Median Filter
-    Method to calculate smoothing filter size:Manually
+    Smoothing method:Fit Polynomial
+    Method to calculate smoothing filter size:Automatic
     Approximate object diameter:10
     Smoothing filter size:40
     Retain the averaged image?:No
@@ -501,4 +501,4 @@ SaveImages:[module_num:24|svn_version:'Unknown'|variable_revision_number:16|show
     How to save the series:T (Time)
     Save with lossless compression?:No
 "
-Run_Timestamp,2026-09-04T10:18:13.590023
+Run_Timestamp,2026-12-15T11:42:34.258434

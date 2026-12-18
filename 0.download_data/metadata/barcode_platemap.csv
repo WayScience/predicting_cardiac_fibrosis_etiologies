@@ -1,0 +1,8 @@
+plate,platemap,dataset,plate_nickname
+CARD-CelIns-CX7_260407120001,hlhs_heart_failure_subtypes,hlhs,x2
+CARD-CelIns-CX7_260407190001,hlhs_heart_failure_subtypes,hlhs,x3
+CARD-CelIns-CX7_260814100001,nf_heart_failure_subtypes,subtyping,y1
+CARD-CelIns-CX7_260817090001,nf_heart_failure_subtypes,subtyping,y2
+CARD-CelIns-CX7_260817180001,nf_heart_failure_subtypes,subtyping,y3
+CARD-CelIns-CX7_261202170001,plate3_heart_failure_subtypes,subtyping,plate3
+CARD-CelIns-CX7_261203110001,plate4_heart_failure_subtypes,subtyping,plate4

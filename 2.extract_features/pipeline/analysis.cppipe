@@ -112,12 +112,12 @@ IdentifyTertiaryObjects:[module_num:5|svn_version:'Unknown'|variable_revision_nu
     Name the tertiary objects to be identified:Cytoplasm
     Shrink smaller object prior to subtraction?:Yes
 
-MeasureImageQuality:[module_num:6|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
-    Calculate metrics for which images?:All loaded images
+MeasureImageQuality:[module_num:6|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:['Explicitly restricted to the 5 raw (Orig*) channels -- "All loaded images" was also measuring blur/saturation on the 5 IllumActin/IllumDNA/etc. illumination correction function arrays (loaded here for CorrectIlluminationApply), which are smooth correction maps, not photos of cells. FocusScore/PowerLogLogSlope/etc. are meaningless on those, so measuring them wasted compute and cluttered Per_Image with 25 uninterpretable columns.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Calculate metrics for which images?:Select...
     Image count:1
     Scale count:1
     Threshold count:1
-    Select the images to measure:
+    Select the images to measure:OrigActin, OrigDNA, OrigER, OrigMito, OrigPM
     Include the image rescaling value?:Yes
     Calculate blur metrics?:Yes
     Spatial scale for blur measurements:20
@@ -283,12 +283,12 @@ SaveImages:[module_num:19|svn_version:'Unknown'|variable_revision_number:16|show
     How to save the series:T (Time)
     Save with lossless compression?:Yes
 
-ExportToDatabase:[module_num:20|svn_version:'Unknown'|variable_revision_number:28|show_window:False|notes:['This module outputs an sqlite file with all of the image and object features for eahc plate in individual folders.', '', 'The previous module to measure image quality was removed since image quality should be run on raw, uncorrected images.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+ExportToDatabase:[module_num:20|svn_version:'Unknown'|variable_revision_number:28|show_window:False|notes:['This module outputs an sqlite file with all of the image and object features for eahc plate in individual folders.', '', 'The previous module to measure image quality was removed since image quality should be run on raw, uncorrected images.', '', 'Output file location cleaned up 2026-12-15: removed a stale "CFReT_data_8bit_run/main_CFReT_analysis_output/\\g<Plate>" subpath left over from a different project. It was not actually being applied -- CellProfiler was always writing the SQLite file directly into the -o output folder set per plate -- so this is a no-op for where files land, just removes confusing dead config.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
     Database type:SQLite
     Database name:DefaultDB
     Add a prefix to table names?:No
     Table prefix:MyExpt_
-    Output file location:Default Output Folder|CFReT_data_8bit_run/main_CFReT_analysis_output/\g<Plate>
+    Output file location:Default Output Folder|
     Create a CellProfiler Analyst properties file?:No
     Database host:
     Username:

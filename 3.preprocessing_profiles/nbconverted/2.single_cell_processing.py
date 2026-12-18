@@ -17,13 +17,39 @@ import pandas as pd
 from pycytominer import annotate, feature_select, normalize
 
 
-# ## Papermill parameters
+# ## Helper functions
 
 # In[2]:
 
 
-# Set if this run is for the HLHS dataset (will be updated by papermill)
-hlhs_run = False
+def get_platemap_path(
+    plate: str, barcode_platemap_df: pd.DataFrame, platemap_dir: pathlib.Path
+) -> pathlib.Path:
+    """Find the platemap CSV for a plate using the barcode-platemap file.
+
+    Each plate has one row in barcode_platemap.csv, with the platemap name being
+    the platemap CSV file name without the "_platemap.csv" suffix.
+    """
+    platemap_names = barcode_platemap_df.loc[
+        barcode_platemap_df["plate"] == plate, "platemap"
+    ]
+    if len(platemap_names) != 1:
+        raise ValueError(
+            f"Expected one platemap for {plate} but found {len(platemap_names)}. "
+            "Add the plate to 0.download_data/metadata/barcode_platemap.csv."
+        )
+    return (platemap_dir / f"{platemap_names.iloc[0]}_platemap.csv").resolve(
+        strict=True
+    )
+
+
+# ## Papermill parameters
+
+# In[ ]:
+
+
+# Select which group of plates to process: "icm_dcm", "hlhs", or "y2_y3" (will be updated by papermill)
+plate_group = "icm_dcm"
 
 # Set to True to reprocess plates that already have output files (will be updated by papermill)
 overwrite = True
@@ -35,28 +61,39 @@ def _str_to_bool(value):
 
 parser = argparse.ArgumentParser(add_help=False)
 parser.add_argument(
-    "--hlhs-run", dest="hlhs_run", type=_str_to_bool, default=hlhs_run
+    "--plate-group", dest="plate_group", choices=["icm_dcm", "hlhs", "y2_y3"], default=plate_group
 )
 parser.add_argument(
     "--overwrite", dest="overwrite", type=_str_to_bool, default=overwrite
 )
 args, _ = parser.parse_known_args(sys.argv[1:])
-hlhs_run = args.hlhs_run
+plate_group = args.plate_group
 overwrite = args.overwrite
 
 
 # ## Set paths and variables
 
-# In[3]:
+# In[ ]:
 
 
-# Path to directories
-if hlhs_run:
-    cleaned_dir = pathlib.Path("./data/cleaned_profiles/hlhs")
-    output_dir = pathlib.Path("./data/single_cell_profiles/hlhs")
-else:
-    cleaned_dir = pathlib.Path("./data/cleaned_profiles")
-    output_dir = pathlib.Path("./data/single_cell_profiles")
+# Per-group directories
+PLATE_GROUPS = {
+    "icm_dcm": {
+        "cleaned_dir": pathlib.Path("./data/cleaned_profiles"),
+        "output_dir": pathlib.Path("./data/single_cell_profiles"),
+    },
+    "hlhs": {
+        "cleaned_dir": pathlib.Path("./data/cleaned_profiles/hlhs"),
+        "output_dir": pathlib.Path("./data/single_cell_profiles/hlhs"),
+    },
+    "y2_y3": {
+        "cleaned_dir": pathlib.Path("./data/cleaned_profiles/y2_y3"),
+        "output_dir": pathlib.Path("./data/single_cell_profiles/y2_y3"),
+    },
+}
+group_cfg = PLATE_GROUPS[plate_group]
+cleaned_dir = group_cfg["cleaned_dir"]
+output_dir = group_cfg["output_dir"]
 output_dir.mkdir(parents=True, exist_ok=True)
 
 # operations to perform for feature selection
@@ -89,15 +126,12 @@ pprint.pprint(to_process)
 
 # ## Set dictionary with plates to process
 
-# In[4]:
+# In[5]:
 
 
-# Select the platemap based on the run type
-platemap_file = (
-    "hlhs_heart_failure_subtypes_platemap.csv"
-    if hlhs_run
-    else "nf_heart_failure_subtypes_platemap.csv"
-)
+# Each plate is annotated with its own platemap (plate to platemap mapping is in barcode_platemap.csv)
+metadata_dir = pathlib.Path("../0.download_data/metadata")
+barcode_platemap_df = pd.read_csv(metadata_dir / "barcode_platemap.csv")
 
 # Create plate info dictionary
 plate_info_dictionary = {
@@ -107,9 +141,9 @@ plate_info_dictionary = {
                 strict=True
             )
         ),
-        "platemap_path": pathlib.Path(
-            f"../0.download_data/metadata/platemaps/{platemap_file}"
-        ).resolve(strict=True),
+        "platemap_path": get_platemap_path(
+            name, barcode_platemap_df, metadata_dir / "platemaps"
+        ),
     }
     for name in to_process
 }
@@ -120,7 +154,7 @@ pprint.pprint(plate_info_dictionary, indent=4)
 
 # ## Process data with pycytominer
 
-# In[5]:
+# In[6]:
 
 
 for plate, info in plate_info_dictionary.items():
@@ -231,7 +265,7 @@ for plate, info in plate_info_dictionary.items():
     )
 
 
-# In[6]:
+# In[ ]:
 
 
 # Check output file
@@ -247,10 +281,10 @@ for col in test_df.columns:
             f"Feature selection failed to drop {col} from the feature selected data."
         )
 
-# Test that no cells are labelled as HLHS when this is not an HLHS run
-if not hlhs_run and (test_df["Metadata_heart_failure_type"] == "HLHS").any():
+# Test that no cells are labelled as HLHS when this is not the HLHS group
+if plate_group != "hlhs" and (test_df["Metadata_heart_failure_type"] == "HLHS").any():
     raise ValueError(
-        "Found cells labelled as HLHS in a non-HLHS run. Check that the correct platemap was used."
+        "Found cells labelled as HLHS in a non-HLHS plate_group. Check that the correct platemap was used."
     )
 
 # Print the number of features (do not have Metadata_* prefix)
